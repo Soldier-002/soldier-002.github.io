@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>@tonpseudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;800&display=swap" rel="stylesheet">
+<style>
+  /* ====== COULEURS : change-les ici ====== */
+  :root{
+    --accent:#b48cff;      /* couleur principale */
+    --accent2:#4fd1ff;     /* 2e couleur du dégradé */
+    --text:#f5f5f7;
+    --muted:#9a9aa5;
+    --card:rgba(18,18,22,.45);
+    --line:rgba(255,255,255,.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Outfit',system-ui,sans-serif;color:var(--text);background:#050507;overflow-x:hidden}
+  body.locked{overflow:hidden}
+  ::selection{background:var(--accent);color:#000}
+  ::-webkit-scrollbar{width:0}
+
+  /* ---------- fond fixe ---------- */
+  #bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  /* --- fond vidéo "mini film" --- */
+  #film{position:absolute;inset:0;z-index:0}
+  #film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+    transition:opacity 1.6s ease;transform:scale(1.08);
+    filter:brightness(calc(.55 - var(--sc,0) * .25)) saturate(1.25) contrast(1.08) blur(calc(var(--sc,0) * 6px))}
+  #film.clip video{filter:brightness(calc(.8 - var(--sc,0) * .4)) saturate(1.2) contrast(1.05) blur(calc(var(--sc,0) * 6px))}
+  #film video.on{opacity:1;animation:kenburns 14s ease-out forwards}
+  @keyframes kenburns{from{transform:scale(1.18) translate(1.5%,1%)}to{transform:scale(1.05) translate(0,0)}}
+  /* vignette + teinte ciné + bandes noires */
+  #film::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.75) 100%),
+               linear-gradient(180deg,rgba(40,20,80,.25),rgba(0,40,60,.25))}
+  .bands::before,.bands::after{content:'';position:fixed;left:0;right:0;height:calc(7vh * (1 - var(--sc,0)));background:#000;z-index:3;pointer-events:none;transition:height .2s}
+  .bands::before{top:0}.bands::after{bottom:0}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:1}
+  #flash.go{animation:flash .7s ease-out}
+  @keyframes flash{0%{opacity:.18}100%{opacity:0}}
+  #caption{position:fixed;left:28px;bottom:calc(7vh * (1 - var(--sc,0)) + 18px);z-index:4;font-size:.75rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.75);
+    display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .8s,transform .8s}
+  #caption.on{opacity:calc(1 - var(--sc,0) * 1.5);transform:none}
+  #caption::before{content:'';width:26px;height:1px;background:var(--accent)}
+  #film.empty{display:none}
+  .glow{position:absolute;border-radius:50%;filter:blur(100px);opacity:.33;transition:background 1.2s ease;animation:float 18s ease-in-out infinite}
+  .glow.a{width:460px;height:460px;background:var(--g1,var(--accent));top:-100px;left:-80px}
+  .glow.b{width:400px;height:400px;background:var(--g2,var(--accent2));bottom:-120px;right:-60px;animation-delay:-6s}
+  .glow.c{width:280px;height:280px;background:var(--g3,#ff6ad5);top:45%;left:55%;animation-delay:-11s;opacity:.18}
+  @keyframes float{0%,100%{transform:translate(0,0)}33%{transform:translate(60px,40px)}66%{transform:translate(-40px,60px)}}
+  #particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 1s steps(4) infinite}
+  @keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-2%)}}
+
+  /* ---------- barre de progression + points de navigation ---------- */
+  #progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:40;transform-origin:left;transform:scaleX(0);
+    background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent)}
+  #dots{position:fixed;right:22px;top:50%;translate:0 -50%;z-index:40;display:flex;flex-direction:column;gap:14px}
+  #dots a{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);transition:.35s;position:relative}
+  #dots a.on{background:var(--accent);height:26px;border-radius:6px;box-shadow:0 0 12px var(--accent)}
+  #dots a span{position:absolute;right:20px;top:50%;translate:0 -50%;font-size:.75rem;color:var(--muted);white-space:nowrap;opacity:0;transition:.25s;pointer-events:none}
+  #dots a:hover span{opacity:1}
+
+  /* ---------- écran d'entrée ---------- */
+  #enter{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.8);backdrop-filter:blur(16px);cursor:pointer;transition:opacity .9s ease,visibility .9s}
+  #enter span{font-size:1.1rem;letter-spacing:.35em;color:var(--muted);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  #enter.hide{opacity:0;visibility:hidden}
+
+  /* ---------- sections ---------- */
+  section{position:relative;z-index:2;min-height:100vh;display:grid;place-items:center;padding:90px 22px}
+  .label{font-size:.78rem;letter-spacing:.4em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;text-align:center}
+  .h2{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;text-align:center;line-height:1;margin-bottom:36px}
+  .h2 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .glass{background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;box-shadow:0 0 60px -20px var(--accent)}
+
+  /* révélation au scroll : les éléments [data-reveal] apparaissent en montant + net */
+  [data-reveal]{opacity:0;transform:translateY(50px) scale(.97);filter:blur(10px);
+    transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+  [data-reveal].seen{opacity:1;transform:none;filter:none}
+
+  /* ---------- 1. PROFIL ---------- */
+  #profil .card{width:min(520px,100%);padding:38px 28px 30px;text-align:center;will-change:transform,opacity,filter}
+  .tilt{transition:transform .15s ease-out}
+  .avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;margin:0 auto 16px;display:block;border:2px solid rgba(255,255,255,.15);box-shadow:0 0 0 4px rgba(0,0,0,.4),0 0 34px var(--accent)}
+  .name{font-size:2.3rem;font-weight:800;background:linear-gradient(90deg,var(--text),var(--accent),var(--accent2),var(--text));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:300% 0}}
+  .tag{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent);background:rgba(180,140,255,.1);border:1px solid rgba(180,140,255,.25)}
+  .tag::before{content:'⌁ '}
+  #toast{position:fixed;left:50%;bottom:30px;z-index:70;translate:-50% 20px;opacity:0;padding:10px 18px;border-radius:12px;font-size:.88rem;
+    background:rgba(20,20,26,.85);backdrop-filter:blur(12px);border:1px solid #5865F2;box-shadow:0 10px 30px -8px #5865F2;transition:.35s;pointer-events:none}
+  #toast.on{opacity:1;translate:-50% 0}
+  .school{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:6px 14px 6px 6px;border-radius:14px;text-decoration:none;color:var(--text);
+    background:rgba(255,255,255,.05);border:1px solid var(--line);transition:.25s;text-align:left}
+  .school:hover{border-color:#2ec5f0;box-shadow:0 6px 24px -8px #2ec5f0;transform:translateY(-2px)}
+  .school img{width:34px;height:34px;border-radius:9px;background:#fff;padding:3px;object-fit:contain}
+  .sc-txt{display:flex;flex-direction:column;line-height:1.15;font-size:.9rem;font-weight:500}
+  .sc-txt small{font-size:.68rem;font-weight:400;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .skills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+  .skill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:10px;font-size:.8rem;font-weight:500;cursor:default;
+    background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);
+    opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s,box-shadow .25s,border-color .25s;transition-delay:var(--d)}
+  body:not(.locked) .skill{opacity:1;transform:none}
+  .sk-title{width:100%;font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .skill.sport{padding:4px 11px;font-weight:400}
+  .skill:hover{border-color:var(--c);box-shadow:0 4px 18px -6px var(--c);transform:translateY(-2px);transition-delay:0s}
+  .skill i{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:.7rem;font-weight:700;min-width:24px;height:22px;padding:0 4px;
+    display:grid;place-items:center;border-radius:7px;background:var(--c);color:#0b0b10}
+  .bio{margin-top:14px;min-height:1.4em;font-weight:300}
+  .bio::after{content:'|';margin-left:2px;animation:pulse 1s steps(1) infinite;color:var(--accent)}
+  .views{margin-top:18px;font-size:.78rem;color:var(--muted);display:flex;justify-content:center;gap:6px;align-items:center}
+  .views svg{width:14px;height:14px;fill:currentColor}
+  .scrollhint{position:absolute;bottom:34px;left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.3em;color:var(--muted);transition:opacity .4s}
+  .mouse{width:22px;height:34px;border:2px solid var(--muted);border-radius:12px;position:relative}
+  .mouse::after{content:'';position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--accent);animation:wheel 1.6s ease-in-out infinite}
+  @keyframes wheel{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+
+  /* ---------- 2. STATION MUSIQUE ---------- */
+  .station{width:min(620px,100%);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:20px 24px;border-radius:20px}
+  @media(max-width:560px){.station{grid-template-columns:1fr;justify-items:center}}
+  .deck{display:flex;flex-direction:column;min-width:0;width:100%}
+  .head{display:flex;align-items:center;gap:14px}
+  .head .meta{flex:1;min-width:0}
+  .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .by{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+  .row .ctrls{margin:0;gap:6px}
+  .row .vol{margin:0}
+  .row .vol input{width:80px}
+  .vinyl{position:relative;width:140px;aspect-ratio:1;border-radius:50%;
+    background:repeating-radial-gradient(circle,#111 0 2px,#1b1b1f 3px 4px);box-shadow:0 20px 60px -10px rgba(0,0,0,.8),0 0 50px -10px var(--accent);
+    animation:spin 6s linear infinite;animation-play-state:paused}
+  .vinyl.playing{animation-play-state:running}
+  .vinyl img{position:absolute;inset:30%;width:40%;height:40%;border-radius:50%;object-fit:cover;border:3px solid #050507}
+  .vinyl::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,rgba(255,255,255,.08) 60deg,transparent 80deg 220deg,rgba(255,255,255,.06) 240deg,transparent 260deg)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #viz{width:110px;height:36px;flex-shrink:0}
+  .now{font-size:1.2rem;font-weight:500}
+  .by{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .timeline{width:100%;margin-top:12px}
+  .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);cursor:pointer;position:relative}
+  .bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--accent2));position:relative}
+  .bar i::after{content:'';position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--accent)}
+  .times{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:6px}
+  .ctrls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+  .ctrls button{background:none;border:0;color:var(--text);width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;transition:.2s}
+  .ctrls button:hover{background:rgba(255,255,255,.08)}
+  .ctrls button.on{color:var(--accent)}
+  .ctrls svg{width:20px;height:20px;fill:currentColor}
+  .ctrls #play{width:46px;height:46px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;box-shadow:0 8px 30px -6px var(--accent)}
+  .ctrls #play:hover{transform:scale(1.07)}
+  .ctrls #play svg{width:22px;height:22px}
+  .playlist[hidden]{display:none}
+  .vol{display:flex;align-items:center;gap:8px;margin-top:14px;color:var(--muted)}
+  .vol svg{width:16px;height:16px;fill:currentColor}
+  .vol input{accent-color:var(--accent);width:120px}
+  .playlist h3{font-size:.8rem;letter-spacing:.3em;color:var(--muted);font-weight:500;margin-bottom:12px}
+  .track{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;cursor:pointer;transition:.25s}
+  .track:hover{background:rgba(255,255,255,.05);transform:translateX(4px)}
+  .track.on{background:rgba(180,140,255,.12)}
+  .track img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#222}
+  .track .t{flex:1;min-width:0}
+  .track .t b{display:block;font-weight:500;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track .t small{color:var(--muted)}
+  .eq{display:none;gap:2px;align-items:flex-end;height:16px}
+  .track.on .eq{display:flex}
+  .eq i{width:3px;background:var(--accent);border-radius:2px;animation:eq .9s ease-in-out infinite}
+  .eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+  .paused .eq i{animation-play-state:paused}
+  @keyframes eq{0%,100%{height:4px}50%{height:16px}}
+
+  /* ---------- 3. LIENS ---------- */
+  .links{width:min(760px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .link{display:flex;align-items:center;gap:16px;padding:20px;text-decoration:none;color:var(--text);position:relative;overflow:hidden;
+    transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s,opacity 1s,filter 1s}
+  .link::before{content:'';position:absolute;inset:0;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--c) 30%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
+  .link:hover{transform:translateY(-6px) !important;border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 18px 50px -14px var(--c)}
+  .link:hover::before{opacity:1}
+  .link .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex-shrink:0;position:relative}
+  .link .ic svg{width:26px;height:26px;fill:currentColor}
+  .link .tx{position:relative;flex:1;min-width:0}
+  .link .tx b{display:block;font-weight:500}
+  .link .tx small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .link .arrow{position:relative;opacity:.4;transition:.3s}
+  .link:hover .arrow{opacity:1;transform:translate(3px,-3px)}
+  footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;color:var(--muted);font-size:.8rem}
+
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none;filter:none}}
+</style>
+</head>
+<body class="locked">
+
+<div id="bg">
+  <!-- les vidéos de fond se règlent dans PROFIL.films (plus bas) -->
+  <div id="film"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video><div id="flash"></div></div>
+  <div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
+</div>
+<canvas id="particles"></canvas>
+<div class="grain"></div>
+<div class="bands"></div>
+<div id="caption"></div>
+<div id="toast"></div>
+<div id="progress"></div>
+<nav id="dots">
+  <a href="#profil"><span>profil</span></a>
+  <a href="#station"><span>musique</span></a>
+  <a href="#liens"><span>liens</span></a>
+</nav>
+
+<div id="enter"><span>clique pour entrer</span></div>
+
+<!-- ================= 1. PROFIL ================= -->
+<section id="profil">
+  <div class="card glass tilt" id="card">
+    <img class="avatar" id="avatar" alt="photo de profil">
+    <h1 class="name" id="name"></h1>
+    <div class="tag" id="tag"></div>
+    <div><a class="school" id="schoolLink" target="_blank" rel="noopener">
+      <img id="schoolLogo" alt="logo de l'école">
+      <span class="sc-txt"><small>étudiant à</small><span id="school"></span></span>
+    </a></div>
+    <p class="bio" id="bio"></p>
+    <div class="skills" id="skills"></div>
+    <div class="views"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span id="views">0</span></div>
+  </div>
+  <div class="scrollhint" id="hint"><div class="mouse"></div>SCROLL</div>
+</section>
+
+<!-- ================= 2. STATION MUSIQUE ================= -->
+<section id="station">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="label" data-reveal>ma station</p>
+    <h2 class="h2" data-reveal style="--d:.1s">ce que <em>j'écoute</em></h2>
+    <div class="station glass" data-reveal style="--d:.2s" id="stationBox">
+      <div class="vinyl" id="vinyl"><img id="cover" alt=""></div>
+      <div class="deck">
+        <div class="head">
+          <div class="meta"><div class="now" id="title"></div><div class="by" id="artist"></div></div>
+          <canvas id="viz"></canvas>
+        </div>
+        <div class="timeline">
+          <div class="bar" id="bar"><i id="prog"></i></div>
+          <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+        </div>
+        <div class="row">
+        <div class="ctrls">
+          <button id="shuffle" aria-label="aléatoire"><svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2 1.4-1.4zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4h-5.5zm.3 9.4-1.4 1.4 3.1 3.1-2 2H20v-5.5l-2 2-3.2-3z"/></svg></button>
+          <button id="prev" aria-label="précédent"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+          <button id="play" aria-label="lecture"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button id="next" aria-label="suivant"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+          <button id="loop" aria-label="répéter"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button>
+        </div>
+        <div class="vol"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.5"></div>
+        </div>
+      </div>
+      <div class="playlist" hidden>
+        <h3>PLAYLIST</h3>
+        <div id="tracks"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. LIENS ================= -->
+<section id="liens">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="label" data-reveal>retrouve-moi</p>
+    <h2 class="h2" data-reveal style="--d:.1s">mes <em>réseaux</em></h2>
+    <div class="links" id="links"></div>
+  </div>
+</section>
+<footer data-reveal>fait avec ♥ par <span id="foot"></span></footer>
+
+<audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+
+<script>
+/* =====================  PROFIL : modifie ici  ===================== */
+const PROFIL = {
+  pseudo:  "Soldier-002",
+  nom:     "Cody Sanchez",
+  ecole:      "Guardia Cybersecurity School",
+  ecoleLogo:  "https://guardia.school/wp-content/uploads/2021/11/cropped-FAVICON-GUARDIA-192x192.png",
+  ecoleSite:  "https://guardia.school",
+  photo:   "assets/photo.png",
+  bio: ["bienvenue sur ma page", "j'écoute de la musique H24", "écris ce que tu veux ici"],
+  competences: [                                               // badges sous la bio
+    { nom: "HTML",       icone: "&lt;/&gt;", c: "#e44d26" },
+    { nom: "CSS",        icone: "#",         c: "#2965f1" },
+    { nom: "JavaScript", icone: "JS",        c: "#f7df1e" },
+    { nom: "Python",     icone: "Py",        c: "#4b8bbe" },
+    { nom: "Kali Linux", icone: "$_",        c: "#367bf0" },
+  ],
+  sports: ["Lutte libre", "Muay thaï", "MMA", "Judo", "Boxe anglaise"],   // 2e ligne de badges
+  couleurSports: "#ff4d5e",
+  // fichier  : un .mp3, ou un .mp4 (le son de la vidéo sera joué)
+  // pochette : une image, OU un nombre = image prise dans la vidéo à cette seconde
+  // clip     : (optionnel) vidéo de fond synchronisée avec la musique pendant ce son
+  musiques: [
+    { titre: "Lifelight", artiste: "Super Smash Bros. Ultimate", fichier: "assets/films/smash.mp4",
+      pochette: 214, clip: "assets/films/smash.mp4", legende: "Smash Bros — Lifelight" },
+    { titre: "Gurbet", artiste: "Özdemir Erdoğan", fichier: "assets/films/gurbet.mp4",
+      pochette: 42, clip: "assets/films/gurbet.mp4", legende: "Özdemir Erdoğan — Gurbet" },
+    { titre: "Heathens", artiste: "twenty one pilots · MMA highlights", fichier: "assets/films/heathens.mp4",
+      pochette: 176, clip: "assets/films/heathens.mp4", legende: "Heathens — MMA highlights" },
+    // { titre: "Mon son", artiste: "Artiste", fichier: "assets/son2.mp3", pochette: "assets/pochette2.jpg" },
+  ],
+  films: [                                                     // vidéos de fond quand aucun son "clip" ne joue
+    { fichier: "assets/films/zelda.mp4",     legende: "Hyrule" },
+    { fichier: "assets/films/minecraft.mp4", legende: "Minecraft — shaders" },
+    { fichier: "assets/films/smash.mp4",     legende: "Smash Bros", debut: 60 },   // debut = seconde de départ
+    { fichier: "assets/films/gurbet.mp4",    legende: "Gurbet", debut: 20 },
+    { fichier: "assets/films/heathens.mp4",  legende: "MMA", debut: 70 },
+  ],
+  dureeClip: 12,                                               // secondes par vidéo avant de passer à la suivante
+  reseaux: [                                                   // supprime une ligne pour la cacher
+    { type: "tiktok",    pseudo: "@cody.shz", url: "https://www.tiktok.com/@cody.shz" },
+    { type: "instagram", pseudo: "@cody.shz", url: "https://www.instagram.com/cody.shz/" },
+    { type: "snapchat",  pseudo: "cody.shz",  url: "https://www.snapchat.com/add/cody.shz" },
+    { type: "discord",   pseudo: "Soldier-002", copier: true },   // copier: true → un clic copie le pseudo
+    // { type: "spotify", pseudo: "ma playlist", url: "https://open.spotify.com/..." },
+    // { type: "youtube", pseudo: "ma chaîne",  url: "https://youtube.com/@..." },
+  ],
+};
+/* ================================================================== */
+
+const NET = {
+  discord:  {nom:"Discord",  c:"#5865F2", d:'<path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/>'},
+  tiktok:   {nom:"TikTok",   c:"#ff2d6f", d:'<path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/>'},
+  instagram:{nom:"Instagram",c:"#e1306c", d:'<path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.9.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.9.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.9-.9-1.4-.2-.4-.4-1.1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.9-.7 1.4-.9.4-.2 1.1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/>'},
+  spotify:  {nom:"Spotify",  c:"#1ed760", d:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.4-.6 11.5 1.3.4.3.5.8.3 1.1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a1 1 0 1 1-.6-1.8c3.5-1.1 9.4-.9 13.1 1.3a1 1 0 0 1-.9 1.7z"/>'},
+  youtube:  {nom:"YouTube",  c:"#ff3b3b", d:'<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/>'},
+  snapchat: {nom:"Snapchat", c:"#fffc00", d:'<path d="M12 2c3 0 5.4 2.3 5.4 5.6v2.5c.5.2 1.1 0 1.6-.2.6-.2 1.2.4.8 1-.4.5-1.4.8-2.2 1.1.3 1.6 2 3.4 4 4 .5.2.4.8 0 1-.8.4-1.8.4-2.3.8-.3.4 0 1.3-.7 1.3-.8 0-1.6-.4-2.7 0-1.2.4-2 1.9-3.9 1.9s-2.7-1.5-3.9-1.9c-1.1-.4-1.9 0-2.7 0-.7 0-.4-.9-.7-1.3-.5-.4-1.5-.4-2.3-.8-.4-.2-.5-.8 0-1 2-.6 3.7-2.4 4-4-.8-.3-1.8-.6-2.2-1.1-.4-.6.2-1.2.8-1 .5.2 1.1.4 1.6.2V7.6C6.6 4.3 9 2 12 2z"/>'},
+};
+
+const $ = id => document.getElementById(id);
+
+/* ---------- remplir le profil ---------- */
+document.title = PROFIL.pseudo;
+$('avatar').src = PROFIL.photo; $('name').textContent = PROFIL.nom; $('tag').textContent = PROFIL.pseudo;
+$('school').textContent = PROFIL.ecole; $('schoolLogo').src = PROFIL.ecoleLogo; $('schoolLink').href = PROFIL.ecoleSite;
+$('foot').textContent = PROFIL.pseudo;
+PROFIL.competences.forEach((s, i) => $('skills').insertAdjacentHTML('beforeend',
+  `<span class="skill" style="--c:${s.c};--d:${.6 + i * .08}s"><i>${s.icone}</i>${s.nom}</span>`));
+if (PROFIL.sports?.length) {
+  $('skills').insertAdjacentHTML('beforeend', `<div class="sk-title">sports de combat</div>`);
+  PROFIL.sports.forEach((s, i) => $('skills').insertAdjacentHTML('beforeend',
+    `<span class="skill sport" style="--c:${PROFIL.couleurSports};--d:${1 + i * .08}s">${s}</span>`));
+}
+const v = (+localStorage.getItem('vues') || 0) + 1; localStorage.setItem('vues', v);
+$('views').textContent = v.toLocaleString('fr-FR');
+
+(async function typer() {
+  const el = $('bio'), wait = ms => new Promise(r => setTimeout(r, ms));
+  for (let i = 0; ; i = (i + 1) % PROFIL.bio.length) {
+    const t = PROFIL.bio[i];
+    for (let j = 1; j <= t.length; j++) { el.textContent = t.slice(0, j); await wait(70); }
+    await wait(1800);
+    for (let j = t.length; j >= 0; j--) { el.textContent = t.slice(0, j); await wait(35); }
+    await wait(300);
+  }
+})();
+
+/* ---------- liens ---------- */
+PROFIL.reseaux.forEach((r, i) => {
+  const n = NET[r.type]; if (!n) return;
+  $('links').insertAdjacentHTML('beforeend', `
+    <a class="link glass" ${r.copier ? `href="#" data-copy="${r.pseudo}"` : `href="${r.url}" target="_blank" rel="noopener"`} data-reveal style="--c:${n.c};--d:${.08 * i}s">
+      <span class="ic"><svg viewBox="0 0 24 24">${n.d}</svg></span>
+      <span class="tx"><b>${n.nom}</b><small>${r.pseudo}</small></span>
+      ${r.copier
+        ? `<svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>`
+        : `<svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" fill="none"/></svg>`}
+    </a>`);
+});
+// Discord : un clic copie le pseudo
+document.querySelectorAll('[data-copy]').forEach(a => a.onclick = e => {
+  e.preventDefault();
+  navigator.clipboard.writeText(a.dataset.copy).catch(() => {});
+  const t = $('toast'); t.textContent = `pseudo « ${a.dataset.copy} » copié ✓`;
+  t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2000);
+});
+document.querySelectorAll('.link').forEach(a => a.addEventListener('mousemove', e => {
+  const r = a.getBoundingClientRect();
+  a.style.setProperty('--mx', e.clientX - r.left + 'px'); a.style.setProperty('--my', e.clientY - r.top + 'px');
+}));
+
+/* ---------- fond vidéo "mini film" ---------- */
+const audio = $('audio');
+const film = (() => {
+  const box = $('film'), vids = [...box.querySelectorAll('video')], cap = $('caption');
+  let list = [...PROFIL.films], i = -1, cur = 0, timer, locked = null, started = false;
+
+  // fondu vers une nouvelle vidéo (flash + légende)
+  function swapTo(clip, onFail, onReady) {
+    const v = vids[cur ^ 1], old = vids[cur];
+    v.onerror = () => { v.onerror = v.oncanplay = null; onFail(); };
+    v.oncanplay = () => {
+      v.oncanplay = null;
+      if (clip.debut) v.currentTime = clip.debut;
+      v.play().catch(() => {});
+      v.classList.remove('on'); void v.offsetWidth; v.classList.add('on'); old.classList.remove('on');
+      setTimeout(() => { if (old !== vids[cur]) old.pause(); }, 1600);
+      const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+      cap.classList.remove('on');
+      setTimeout(() => { cap.textContent = clip.legende || ''; if (clip.legende) cap.classList.add('on'); }, 500);
+      cur ^= 1; box.classList.remove('empty');
+      onReady(v);
+    };
+    v.src = clip.fichier;
+  }
+  // mode "film" : les vidéos de PROFIL.films à la suite
+  function next(n) {
+    started = true; clearTimeout(timer);
+    if (locked) return;
+    if (!list.length) { box.classList.add('empty'); cap.classList.remove('on'); return; }
+    i = (n + list.length) % list.length; const clip = list[i];
+    swapTo(clip, () => { list.splice(i, 1); next(i); }, v => {
+      if (locked) return;
+      const reste = (v.duration || 99) - (clip.debut || 0);
+      const len = list.length > 1 ? Math.min(PROFIL.dureeClip, reste) : reste;
+      timer = setTimeout(() => next(i + 1), (len - .8) * 1000);
+    });
+  }
+  // mode "clip" : la vidéo suit exactement la musique
+  let syncV = null;
+  setInterval(() => {
+    if (!locked || !syncV) return;
+    if (audio.paused) { if (!syncV.paused) syncV.pause(); return; }
+    if (syncV.paused) syncV.play().catch(() => {});
+    if (Math.abs(syncV.currentTime - audio.currentTime) > .3) syncV.currentTime = audio.currentTime;
+  }, 250);
+  return {
+    lock(src, legende) {
+      if (locked === src) return;
+      locked = src; syncV = null; clearTimeout(timer); started = true; box.classList.add('clip');
+      swapTo({ fichier: src, legende }, () => { locked = null; next(i + 1); }, v => { if (locked === src) { syncV = v; v.currentTime = audio.currentTime; } });
+    },
+    unlock() {
+      box.classList.remove('clip');
+      if (locked) { locked = null; syncV = null; next(i + 1); }
+      else if (!started) next(0);
+    },
+  };
+})();
+
+/* ---------- station musique ---------- */
+const M = PROFIL.musiques; let idx = 0, shuffle = false;
+const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSE = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+
+// pochette : image, ou capture de la vidéo à la seconde donnée
+const covers = {};
+function cover(m) {
+  if (typeof m.pochette !== 'number') return Promise.resolve(m.pochette || '');
+  const key = (m.clip || m.fichier) + '@' + m.pochette;
+  return covers[key] ??= new Promise(res => {
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = m.clip || m.fichier;
+    v.onloadedmetadata = () => { v.currentTime = Math.min(m.pochette, v.duration - .1); };
+    v.onseeked = () => {
+      const c = document.createElement('canvas'), s = Math.min(v.videoWidth, v.videoHeight);
+      c.width = c.height = 200;
+      c.getContext('2d').drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 200, 200);
+      res(c.toDataURL('image/jpeg', .85)); v.removeAttribute('src'); v.load();
+    };
+    v.onerror = () => res('');
+  });
+}
+
+M.forEach((m, i) => {
+  $('tracks').insertAdjacentHTML('beforeend',
+    `<div class="track" data-i="${i}"><img alt=""><div class="t"><b>${m.titre}</b><small>${m.artiste}</small></div><div class="eq"><i></i><i></i><i></i></div></div>`);
+  const img = $('tracks').lastElementChild.querySelector('img');
+  cover(m).then(src => img.src = src);
+});
+document.querySelectorAll('.track').forEach(t => t.onclick = () => { load(+t.dataset.i); play(); });
+
+function load(i) {
+  idx = (i + M.length) % M.length; const m = M[idx];
+  audio.src = m.fichier; $('title').textContent = m.titre; $('artist').textContent = m.artiste;
+  cover(m).then(src => { if (M[idx] === m) $('cover').src = src; });
+  document.querySelectorAll('.track').forEach(t => t.classList.toggle('on', +t.dataset.i === idx));
+  m.clip ? film.lock(m.clip, m.legende || m.titre) : film.unlock();
+}
+function play() { initViz(); audio.play().catch(() => {}); }
+function nextIdx() { return shuffle && M.length > 1 ? (idx + 1 + Math.floor(Math.random() * (M.length - 1))) % M.length : idx + 1; }
+audio.onplay  = () => { $('playIcon').innerHTML = PAUSE; $('vinyl').classList.add('playing'); $('tracks').classList.remove('paused'); };
+audio.onpause = () => { $('playIcon').innerHTML = PLAY;  $('vinyl').classList.remove('playing'); $('tracks').classList.add('paused'); };
+audio.ontimeupdate = () => { $('prog').style.width = (audio.currentTime / audio.duration * 100 || 0) + '%'; $('cur').textContent = fmt(audio.currentTime); };
+audio.onloadedmetadata = () => $('dur').textContent = fmt(audio.duration);
+audio.onended = () => { load(nextIdx()); play(); };
+$('play').onclick = () => audio.paused ? play() : audio.pause();
+$('next').onclick = () => { load(nextIdx()); play(); };
+$('prev').onclick = () => { audio.currentTime > 3 ? audio.currentTime = 0 : load(idx - 1); play(); };
+$('shuffle').onclick = e => { shuffle = !shuffle; e.currentTarget.classList.toggle('on', shuffle); };
+$('loop').onclick = e => { audio.loop = !audio.loop; e.currentTarget.classList.toggle('on', audio.loop); };
+$('vol').oninput = e => audio.volume = e.target.value;
+$('bar').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * audio.duration; };
+load(0); audio.volume = .5;
+
+/* visualiseur qui danse sur la musique */
+let analyser, data;
+function initViz() {
+  if (analyser) return;
+  try {
+    const ac = new AudioContext(), src = ac.createMediaElementSource(audio);
+    analyser = ac.createAnalyser(); analyser.fftSize = 128; data = new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser); analyser.connect(ac.destination);
+  } catch (e) {}
+}
+const vz = $('viz'), vctx = vz.getContext('2d');
+(function drawViz() {
+  vz.width = vz.clientWidth * devicePixelRatio; vz.height = vz.clientHeight * devicePixelRatio;
+  const n = 40, w = vz.width / n, styles = getComputedStyle(document.documentElement);
+  const g = vctx.createLinearGradient(0, 0, vz.width, 0);
+  g.addColorStop(0, styles.getPropertyValue('--accent')); g.addColorStop(1, styles.getPropertyValue('--accent2'));
+  vctx.fillStyle = g;
+  if (analyser) analyser.getByteFrequencyData(data);
+  for (let i = 0; i < n; i++) {
+    const val = analyser && !audio.paused ? data[i] / 255 : .06 + .04 * Math.sin(Date.now() / 400 + i / 2);
+    const h = Math.max(3, val * vz.height);
+    vctx.beginPath(); vctx.roundRect(i * w + w * .2, (vz.height - h) / 2, w * .6, h, w * .3); vctx.fill();
+  }
+  requestAnimationFrame(drawViz);
+})();
+
+/* ---------- écran d'entrée ---------- */
+$('enter').onclick = () => { $('enter').classList.add('hide'); document.body.classList.remove('locked'); play(); };
+
+/* ================= ANIMATIONS AU SCROLL ================= */
+// 1) les éléments apparaissent quand ils entrent à l'écran
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('seen'); }), { threshold: .15 });
+document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+// 2) les points de navigation + la couleur des lueurs changent selon la section
+const SECTIONS = ['profil', 'station', 'liens'];
+const COLORS = { profil: ['#b48cff', '#4fd1ff', '#ff6ad5'], station: ['#ff6ad5', '#b48cff', '#ffb36a'], liens: ['#4fd1ff', '#5865F2', '#1ed760'] };
+const so = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const id = e.target.id, c = COLORS[id], r = document.documentElement.style;
+  r.setProperty('--g1', c[0]); r.setProperty('--g2', c[1]); r.setProperty('--g3', c[2]);
+  document.querySelectorAll('#dots a').forEach(a => a.classList.toggle('on', a.hash === '#' + id));
+}), { threshold: .5 });
+SECTIONS.forEach(id => so.observe($(id)));
+
+// 3) effets liés à la position du scroll (parallaxe, zoom, flou)
+const card = $('card'), stationBox = $('stationBox'); let mx = 0, my = 0;
+function onScroll() {
+  const y = scrollY, h = innerHeight, max = document.documentElement.scrollHeight - h;
+  $('progress').style.transform = `scaleX(${y / max})`;
+  $('hint').style.opacity = Math.max(0, 1 - y / 150);
+  // la vidéo de fond s'assombrit/floute et les bandes ciné s'ouvrent quand on descend
+  document.documentElement.style.setProperty('--sc', Math.min(1, y / h).toFixed(3));
+  // le profil recule, rapetisse et devient flou quand on descend
+  const p = Math.min(1, y / h);
+  card.style.opacity = 1 - p * 1.1;
+  card.style.filter = `blur(${p * 8}px)`;
+  card.style.transform = `perspective(900px) translateY(${p * 140}px) scale(${1 - p * .2}) rotateX(${my + p * 25}deg) rotateY(${mx}deg)`;
+  // la station se redresse en arrivant
+  const r = stationBox.getBoundingClientRect(), q = Math.max(0, Math.min(1, (h - r.top) / h));
+  if (stationBox.classList.contains('seen')) stationBox.style.transform = `perspective(1200px) rotateX(${(1 - q) * 18}deg) scale(${.9 + q * .1})`;
+  // les lueurs bougent en parallaxe
+  document.querySelectorAll('.glow').forEach((g, i) => g.style.translate = `0 ${-y * (.15 + i * .1)}px`);
+}
+addEventListener('scroll', onScroll, { passive: true });
+
+// effet 3D de la carte qui suit la souris
+addEventListener('mousemove', e => {
+  mx = (e.clientX / innerWidth - .5) * 14; my = (e.clientY / innerHeight - .5) * -14;
+  onScroll();
+});
+onScroll();
+
+/* ---------- particules (accélèrent quand on scrolle) ---------- */
+const cv = $('particles'), ctx = cv.getContext('2d'); let P = [], lastY = scrollY, boost = 0;
+function size() { cv.width = innerWidth; cv.height = innerHeight;
+  P = Array.from({ length: 80 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() * 1.6 + .3, s: Math.random() * .4 + .1, o: Math.random() * .6 + .2 })); }
+size(); addEventListener('resize', size);
+(function draw() {
+  boost = boost * .9 + (scrollY - lastY) * .1; lastY = scrollY;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (const p of P) {
+    p.y -= p.s + boost * p.r * .5;
+    if (p.y < -5) { p.y = cv.height + 5; p.x = Math.random() * cv.width; }
+    if (p.y > cv.height + 5) { p.y = -5; p.x = Math.random() * cv.width; }
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fillStyle = `rgba(255,255,255,${p.o})`; ctx.fill();
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
