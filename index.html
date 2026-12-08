@@ -122,6 +122,21 @@
   .mouse::after{content:'';position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--accent);animation:wheel 1.6s ease-in-out infinite}
   @keyframes wheel{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
 
+  /* ---------- EN ACTION (édit) ---------- */
+  .reel{position:relative;width:min(440px,100%);aspect-ratio:1;border-radius:26px;overflow:hidden;background:#000;
+    border:1px solid rgba(255,77,94,.35);box-shadow:0 0 70px -18px #ff4d5e,0 30px 60px -30px rgba(0,0,0,.9);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,opacity 1s,filter 1s}
+  .reel:hover{transform:scale(1.02) !important;box-shadow:0 0 90px -14px #ff4d5e,0 30px 60px -30px rgba(0,0,0,.9)}
+  .reel video{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+  .reel::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 65%,rgba(0,0,0,.6))}
+  .reel-btn{position:absolute;left:14px;bottom:20px;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;cursor:pointer;
+    font:500 .82rem 'Outfit',sans-serif;color:#fff;background:rgba(10,10,14,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);transition:.25s}
+  .reel-btn:hover{background:#ff4d5e;border-color:#ff4d5e;color:#0b0b10}
+  .reel-btn svg{width:18px;height:18px;fill:currentColor}
+  .reel-btn.on{background:rgba(255,77,94,.9);border-color:transparent;color:#0b0b10}
+  .reel-btn.on::before{content:'';width:7px;height:7px;border-radius:50%;background:#0b0b10;animation:pulse 1s infinite}
+  .reel-bar{position:absolute;left:0;right:0;bottom:0;height:4px;z-index:2;background:rgba(255,255,255,.12)}
+  .reel-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4d5e,#ffb36a)}
+
   /* ---------- 2. STATION MUSIQUE ---------- */
   .station{width:min(620px,100%);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;padding:20px 24px;border-radius:20px}
   @media(max-width:560px){.station{grid-template-columns:1fr;justify-items:center}}
@@ -190,6 +205,34 @@
   .link .tx small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
   .link .arrow{position:relative;opacity:.4;transition:.3s}
   .link:hover .arrow{opacity:1;transform:translate(3px,-3px)}
+  /* ---------- PROJETS ---------- */
+  .projects{width:min(900px,100%);display:grid;gap:22px}
+  .project{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:28px;padding:22px;border-radius:22px;
+    transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s,border-color .4s,opacity 1s,filter 1s}
+  .project:hover{border-color:color-mix(in srgb,var(--c) 50%,transparent);box-shadow:0 24px 60px -24px var(--c)}
+  @media(max-width:720px){.project{grid-template-columns:1fr}}
+  .shot{display:block;border-radius:14px;overflow:hidden;background:#0d0d12;border:1px solid var(--line);
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.9);transform:perspective(900px) rotateY(6deg) rotateX(2deg);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  .project:hover .shot{transform:perspective(900px) rotateY(0) rotateX(0) scale(1.02)}
+  .chrome{display:flex;align-items:center;gap:6px;padding:8px 10px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
+  .chrome i{width:9px;height:9px;border-radius:50%;background:#ff5f57}
+  .chrome i:nth-child(2){background:#febc2e}.chrome i:nth-child(3){background:#28c840}
+  .chrome span{flex:1;margin-left:8px;padding:3px 10px;border-radius:6px;background:rgba(0,0,0,.35);font-size:.7rem;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .screen{aspect-ratio:16/10;overflow:hidden}
+  .screen img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform 6s ease}
+  .project:hover .screen img{transform:scale(1.06)}
+  .pbody h3{font-size:1.45rem;font-weight:800;line-height:1.15}
+  .pbody p{margin-top:10px;color:var(--muted);font-size:.93rem;line-height:1.55;font-weight:300}
+  .ptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .ptags span{font-size:.72rem;padding:3px 10px;border-radius:999px;color:var(--c);
+    background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+  .pbtns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .pbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-size:.88rem;font-weight:500;text-decoration:none;
+    color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);transition:.25s}
+  .pbtn svg{width:16px;height:16px}
+  .pbtn:hover{transform:translateY(-2px);border-color:var(--c)}
+  .pbtn.main{background:var(--c);color:#0b0b10;border-color:transparent;box-shadow:0 8px 24px -10px var(--c)}
   footer{position:relative;z-index:2;text-align:center;padding:0 0 40px;color:var(--muted);font-size:.8rem}
 
 
@@ -211,7 +254,9 @@
 <div id="progress"></div>
 <nav id="dots">
   <a href="#profil"><span>profil</span></a>
+  <a href="#edit"><span>édit</span></a>
   <a href="#station"><span>musique</span></a>
+  <a href="#projets"><span>projets</span></a>
   <a href="#liens"><span>liens</span></a>
 </nav>
 
@@ -232,6 +277,21 @@
     <div class="views"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span id="views">0</span></div>
   </div>
   <div class="scrollhint" id="hint"><div class="mouse"></div>SCROLL</div>
+</section>
+
+<!-- ================= EN ACTION (mon édit) ================= -->
+<section id="edit">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="label" data-reveal>en action</p>
+    <h2 class="h2" data-reveal style="--d:.1s"><em>édit</em></h2>
+    <div class="reel" data-reveal style="--d:.2s" id="reelBox">
+      <video id="reel" muted loop playsinline preload="metadata"></video>
+      <button class="reel-btn" id="reelSound" aria-label="activer le son">
+        <svg viewBox="0 0 24 24" id="reelIcon"></svg><span id="reelTxt">activer le son</span>
+      </button>
+      <div class="reel-bar"><i id="reelProg"></i></div>
+    </div>
+  </div>
 </section>
 
 <!-- ================= 2. STATION MUSIQUE ================= -->
@@ -270,6 +330,15 @@
 </section>
 
 <!-- ================= 3. LIENS ================= -->
+<section id="projets">
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <p class="label" data-reveal>ce que je construis</p>
+    <h2 class="h2" data-reveal style="--d:.1s">mes <em>projets</em></h2>
+    <div class="projects" id="projects"></div>
+  </div>
+</section>
+
+<!-- ================= 4. LIENS ================= -->
 <section id="liens">
   <div style="width:100%;display:flex;flex-direction:column;align-items:center">
     <p class="label" data-reveal>retrouve-moi</p>
@@ -320,11 +389,30 @@ const PROFIL = {
     { fichier: "assets/films/heathens.mp4",  legende: "MMA", debut: 70 },
   ],
   dureeClip: 12,                                               // secondes par vidéo avant de passer à la suivante
+  edit: "assets/films/edit-cody.mp4",                          // vidéo de la section "en action"
+  volumeEdit: 0.6,                                             // volume de l'édit (0 = muet, 1 = max)
+  projets: [                                                   // section "mes projets" : copie un bloc pour en ajouter
+    { titre: "Vicky Sanchez — Orthoptiste",
+      description: "Site vitrine pour un cabinet d'orthoptie à Aix-en-Provence : présentation, soins, conseils sur la vision, prise de rendez-vous Doctolib.",
+      image: "assets/projets/vicky.jpg",
+      site: "https://soldier-002.github.io/vicky-sanchez-orthoptiste/",
+      code: "https://github.com/Soldier-002/vicky-sanchez-orthoptiste",
+      tags: ["HTML", "CSS", "JavaScript"],
+      couleur: "#8fb39a" },
+    { titre: "Tireur d'élite — jeu Roblox",
+      description: "Mon jeu de sniper multijoueur : modes Classique et Sniper Rush, en solo ou en équipes, 6 cartes, météo qui change à chaque manche, caisses et skins. Jouable sur PC, mobile et manette.",
+      image: "assets/projets/tireur-elite.svg",
+      site: "https://www.roblox.com/games/129006786178609",
+      bouton: "Jouer sur Roblox",
+      tags: ["Roblox", "Luau", "Multijoueur"],
+      couleur: "#ff9f43" },
+  ],
   reseaux: [                                                   // supprime une ligne pour la cacher
+    { type: "linkedin",  pseudo: "Cody Sanchez", url: "https://www.linkedin.com/in/cody-sanchez-92573843a/" },
     { type: "tiktok",    pseudo: "@cody.shz", url: "https://www.tiktok.com/@cody.shz" },
     { type: "instagram", pseudo: "@cody.shz", url: "https://www.instagram.com/cody.shz/" },
     { type: "snapchat",  pseudo: "cody.shz",  url: "https://www.snapchat.com/add/cody.shz" },
-    { type: "discord",   pseudo: "Soldier-002", copier: true },   // copier: true → un clic copie le pseudo
+    { type: "discord",   pseudo: "001100000011000000110010", copier: true },   // copier: true → un clic copie le pseudo
     // { type: "spotify", pseudo: "ma playlist", url: "https://open.spotify.com/..." },
     // { type: "youtube", pseudo: "ma chaîne",  url: "https://youtube.com/@..." },
   ],
@@ -332,6 +420,7 @@ const PROFIL = {
 /* ================================================================== */
 
 const NET = {
+  linkedin: {nom:"LinkedIn", c:"#2d8cff", d:'<path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>'},
   discord:  {nom:"Discord",  c:"#5865F2", d:'<path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a20 20 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.1 14.1 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/>'},
   tiktok:   {nom:"TikTok",   c:"#ff2d6f", d:'<path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/>'},
   instagram:{nom:"Instagram",c:"#e1306c", d:'<path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.9.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.9.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.9-.9-1.4-.2-.4-.4-1.1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.9-.7 1.4-.9.4-.2 1.1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/>'},
@@ -367,6 +456,29 @@ $('views').textContent = v.toLocaleString('fr-FR');
     await wait(300);
   }
 })();
+
+/* ---------- projets ---------- */
+const host = u => { try { return new URL(u).host + new URL(u).pathname.replace(/\/$/, ''); } catch { return u; } };
+PROFIL.projets.forEach((p, i) => {
+  $('projects').insertAdjacentHTML('beforeend', `
+    <article class="project glass" data-reveal style="--c:${p.couleur || 'var(--accent)'};--d:${.15 + i * .1}s">
+      <a class="shot" href="${p.site}" target="_blank" rel="noopener" aria-label="Voir le site ${p.titre}">
+        <div class="chrome"><i></i><i></i><i></i><span>${host(p.site)}</span></div>
+        <div class="screen"><img src="${p.image}" alt="aperçu du site ${p.titre}" loading="lazy"></div>
+      </a>
+      <div class="pbody">
+        <h3>${p.titre}</h3>
+        <p>${p.description}</p>
+        <div class="ptags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+        <div class="pbtns">
+          <a class="pbtn main" href="${p.site}" target="_blank" rel="noopener">${p.bouton || 'Voir le site'}
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" fill="none"/></svg></a>
+          ${p.code ? `<a class="pbtn" href="${p.code}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>` : ''}
+        </div>
+      </div>
+    </article>`);
+});
 
 /* ---------- liens ---------- */
 PROFIL.reseaux.forEach((r, i) => {
@@ -491,6 +603,30 @@ function load(i) {
 }
 function play() { initViz(); audio.play().catch(() => {}); }
 function nextIdx() { return shuffle && M.length > 1 ? (idx + 1 + Math.floor(Math.random() * (M.length - 1))) % M.length : idx + 1; }
+/* ---------- en action : l'édit ---------- */
+const reel = $('reel');
+const MUTED = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/>';
+const LOUD  = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>';
+function reelSound(on) {
+  reel.muted = !on;
+  $('reelIcon').innerHTML = on ? LOUD : MUTED;
+  $('reelTxt').textContent = on ? 'son activé' : 'activer le son';
+  $('reelSound').classList.toggle('on', on);
+  if (on) { audio.pause(); reel.play().catch(() => {}); }   // une seule musique à la fois
+}
+reel.src = PROFIL.edit;
+reel.volume = PROFIL.volumeEdit ?? 1;
+reelSound(false);
+$('reelSound').onclick = () => reelSound(reel.muted);
+reel.onclick = () => reelSound(reel.muted);
+reel.ontimeupdate = () => $('reelProg').style.width = (reel.currentTime / reel.duration * 100 || 0) + '%';
+audio.addEventListener('play', () => { if (!reel.muted) reelSound(false); });
+// lecture auto (muette) quand l'édit est à l'écran, pause sinon
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) reel.play().catch(() => {});
+  else { reel.pause(); if (!reel.muted) reelSound(false); }
+}, { threshold: .4 }).observe($('reelBox'));
+
 audio.onplay  = () => { $('playIcon').innerHTML = PAUSE; $('vinyl').classList.add('playing'); $('tracks').classList.remove('paused'); };
 audio.onpause = () => { $('playIcon').innerHTML = PLAY;  $('vinyl').classList.remove('playing'); $('tracks').classList.add('paused'); };
 audio.ontimeupdate = () => { $('prog').style.width = (audio.currentTime / audio.duration * 100 || 0) + '%'; $('cur').textContent = fmt(audio.currentTime); };
@@ -540,8 +676,8 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
 
 // 2) les points de navigation + la couleur des lueurs changent selon la section
-const SECTIONS = ['profil', 'station', 'liens'];
-const COLORS = { profil: ['#b48cff', '#4fd1ff', '#ff6ad5'], station: ['#ff6ad5', '#b48cff', '#ffb36a'], liens: ['#4fd1ff', '#5865F2', '#1ed760'] };
+const SECTIONS = ['profil', 'edit', 'station', 'projets', 'liens'];
+const COLORS = { profil: ['#b48cff', '#4fd1ff', '#ff6ad5'], edit: ['#ff4d5e', '#b48cff', '#ffb36a'],station: ['#ff6ad5', '#b48cff', '#ffb36a'], projets: ['#8fb39a', '#4fd1ff', '#b48cff'], liens: ['#4fd1ff', '#5865F2', '#1ed760'] };
 const so = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   const id = e.target.id, c = COLORS[id], r = document.documentElement.style;
