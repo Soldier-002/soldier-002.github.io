@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1036"/>
+      <stop offset=".55" stop-color="#7a2e4f"/>
+      <stop offset=".8" stop-color="#ff8a3d"/>
+      <stop offset="1" stop-color="#ffc46b"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff2c4"/>
+      <stop offset=".5" stop-color="#ffb347" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lens" cx=".5" cy=".5" r=".5">
+      <stop offset=".78" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".86" stop-color="#000" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".95"/>
+    </radialGradient>
+    <mask id="scope">
+      <rect width="800" height="500" fill="#fff"/>
+      <circle cx="400" cy="240" r="190" fill="#000"/>
+    </mask>
+  </defs>
+
+  <!-- ciel au coucher du soleil -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="400" cy="330" r="120" fill="url(#sun)"/>
+
+  <!-- étoiles -->
+  <g fill="#fff" opacity=".7">
+    <circle cx="90" cy="60" r="1.5"/><circle cx="180" cy="110" r="1"/><circle cx="640" cy="70" r="1.6"/>
+    <circle cx="720" cy="140" r="1"/><circle cx="520" cy="40" r="1.2"/><circle cx="260" cy="40" r="1"/>
+  </g>
+
+  <!-- toits de la ville (silhouette) -->
+  <path fill="#12091f" d="M0 500V360h40v-30h30v50h40V300h55v60h25v-90h60v110h30v-40h45v70h35V280h20v-25h30v25h20v115h40v-60h55v80h30V310h70v90h40v-50h45v150z"/>
+  <g fill="#ffcf7a" opacity=".55">
+    <rect x="120" y="320" width="6" height="8"/><rect x="135" y="340" width="6" height="8"/>
+    <rect x="215" y="295" width="6" height="8"/><rect x="230" y="320" width="6" height="8"/>
+    <rect x="435" y="300" width="6" height="8"/><rect x="450" y="330" width="6" height="8"/>
+    <rect x="620" y="330" width="6" height="8"/><rect x="640" y="350" width="6" height="8"/>
+  </g>
+  <rect y="455" width="800" height="45" fill="#0b0614"/>
+
+  <!-- vue à travers la lunette -->
+  <rect width="800" height="500" fill="#05030a" opacity=".82" mask="url(#scope)"/>
+  <circle cx="400" cy="240" r="190" fill="url(#lens)"/>
+  <circle cx="400" cy="240" r="190" fill="none" stroke="#000" stroke-width="10"/>
+  <circle cx="400" cy="240" r="184" fill="none" stroke="#ff8a3d" stroke-opacity=".35" stroke-width="2"/>
+  <g stroke="#0b0614" stroke-width="2.5">
+    <line x1="210" y1="240" x2="370" y2="240"/><line x1="430" y1="240" x2="590" y2="240"/>
+    <line x1="400" y1="50" x2="400" y2="210"/><line x1="400" y1="270" x2="400" y2="430"/>
+  </g>
+  <g stroke="#0b0614" stroke-width="2">
+    <line x1="330" y1="234" x2="330" y2="246"/><line x1="360" y1="236" x2="360" y2="244"/>
+    <line x1="440" y1="236" x2="440" y2="244"/><line x1="470" y1="234" x2="470" y2="246"/>
+    <line x1="394" y1="300" x2="406" y2="300"/><line x1="396" y1="330" x2="404" y2="330"/>
+  </g>
+  <circle cx="400" cy="240" r="4" fill="#ff3b3b"/>
+  <circle cx="400" cy="240" r="14" fill="none" stroke="#ff3b3b" stroke-width="1.5" opacity=".8"/>
+
+  <!-- titre -->
+  <text x="40" y="470" font-family="Outfit, Arial Black, sans-serif" font-weight="800" font-size="38" fill="#fff" letter-spacing="2">TIREUR D'ÉLITE</text>
+  <text x="42" y="490" font-family="Outfit, Arial, sans-serif" font-size="13" fill="#ffb36a" letter-spacing="4">ROBLOX · SNIPER MULTIJOUEUR</text>
+</svg>
