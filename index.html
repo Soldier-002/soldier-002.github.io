@@ -52,7 +52,6 @@
   .glow.b{width:400px;height:400px;background:var(--g2,var(--accent2));bottom:-120px;right:-60px;animation-delay:-6s}
   .glow.c{width:280px;height:280px;background:var(--g3,#ff6ad5);top:45%;left:55%;animation-delay:-11s;opacity:.18}
   @keyframes float{0%,100%{transform:translate(0,0)}33%{transform:translate(60px,40px)}66%{transform:translate(-40px,60px)}}
-  #particles{position:fixed;inset:0;z-index:1;pointer-events:none}
   .grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.05;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     animation:grain 1s steps(4) infinite}
@@ -265,7 +264,6 @@
   <div id="film"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video><div id="flash"></div></div>
   <div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
 </div>
-<canvas id="particles"></canvas>
 <div class="grain"></div>
 <div class="bands"></div>
 <div id="caption"></div>
@@ -398,17 +396,17 @@ const PROFIL = {
   // clip     : (optionnel) vidéo de fond synchronisée avec la musique pendant ce son
   musiques: [
     { titre: "Lifelight", artiste: "Super Smash Bros. Ultimate", fichier: "assets/films/smash.mp4",
-      pochette: 214, clip: "assets/films/smash.mp4", legende: "Smash Bros — Lifelight" },
+      pochette: "assets/pochettes/smash.jpg", clip: "assets/films/smash.mp4", legende: "Smash Bros — Lifelight" },
     { titre: "Gurbet", artiste: "Özdemir Erdoğan", fichier: "assets/films/gurbet.mp4",
-      pochette: 42, clip: "assets/films/gurbet.mp4", legende: "Özdemir Erdoğan — Gurbet" },
+      pochette: "assets/pochettes/gurbet.jpg", clip: "assets/films/gurbet.mp4", legende: "Özdemir Erdoğan — Gurbet" },
     { titre: "Heathens", artiste: "twenty one pilots · MMA highlights", fichier: "assets/films/heathens.mp4",
-      pochette: 176, clip: "assets/films/heathens.mp4", legende: "Heathens — MMA highlights" },
+      pochette: "assets/pochettes/heathens.jpg", clip: "assets/films/heathens.mp4", legende: "Heathens — MMA highlights" },
     { titre: "Bir Yarı Var Həcinin", artiste: "Brilliant Dadaşova", fichier: "assets/films/brilliant.mp4",
-      pochette: 30, clip: "assets/films/brilliant.mp4", legende: "Brilliant Dadaşova — Bir Yarı Var Həcinin" },
+      pochette: "assets/pochettes/brilliant.jpg", clip: "assets/films/brilliant.mp4", legende: "Brilliant Dadaşova — Bir Yarı Var Həcinin" },
     { titre: "Миллион алых роз", artiste: "Алла Пугачёва", fichier: "assets/films/roses.mp4",
-      pochette: 150, clip: "assets/films/roses.mp4", legende: "Алла Пугачёва — Миллион алых роз" },
+      pochette: "assets/pochettes/roses.jpg", clip: "assets/films/roses.mp4", legende: "Алла Пугачёва — Миллион алых роз" },
     { titre: "Mey", artiste: "Model", fichier: "assets/films/mey.mp4",
-      pochette: 75, clip: "assets/films/mey.mp4", legende: "Model — Mey" },
+      pochette: "assets/pochettes/mey.jpg", clip: "assets/films/mey.mp4", legende: "Model — Mey" },
     // { titre: "Mon son", artiste: "Artiste", fichier: "assets/son2.mp3", pochette: "assets/pochette2.jpg" },
   ],
   films: [                                                     // vidéos de fond quand aucun son "clip" ne joue
@@ -775,22 +773,6 @@ addEventListener('mousemove', e => {
 });
 onScroll();
 
-/* ---------- particules (accélèrent quand on scrolle) ---------- */
-const cv = $('particles'), ctx = cv.getContext('2d'); let P = [], lastY = scrollY, boost = 0;
-function size() { cv.width = innerWidth; cv.height = innerHeight;
-  P = Array.from({ length: 80 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() * 1.6 + .3, s: Math.random() * .4 + .1, o: Math.random() * .6 + .2 })); }
-size(); addEventListener('resize', size);
-(function draw() {
-  boost = boost * .9 + (scrollY - lastY) * .1; lastY = scrollY;
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  for (const p of P) {
-    p.y -= p.s + boost * p.r * .5;
-    if (p.y < -5) { p.y = cv.height + 5; p.x = Math.random() * cv.width; }
-    if (p.y > cv.height + 5) { p.y = -5; p.x = Math.random() * cv.width; }
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fillStyle = `rgba(255,255,255,${p.o})`; ctx.fill();
-  }
-  requestAnimationFrame(draw);
-})();
 </script>
 </body>
 </html>
