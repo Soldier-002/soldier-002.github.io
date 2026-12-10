@@ -140,15 +140,15 @@
 
   /* ---------- MOMENTS (photos) ---------- */
   .gallery{display:grid;grid-template-columns:1fr 2fr 1fr;gap:18px;width:100%;max-width:1100px}
-  .shot{position:relative;margin:0;height:440px;border-radius:22px;overflow:hidden;cursor:zoom-in;background:#000;
+  .moment{position:relative;margin:0;height:440px;border-radius:22px;overflow:hidden;cursor:zoom-in;background:#000;
     border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px -30px rgba(0,0,0,.9);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,opacity 1s,filter 1s}
-  .shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-  .shot:hover{box-shadow:0 0 70px -16px var(--accent),0 30px 60px -30px rgba(0,0,0,.9)}
-  .shot:hover img{transform:scale(1.06)}
-  .shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;font-size:.82rem;color:#fff;
+  .moment img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .moment:hover{box-shadow:0 0 70px -16px var(--accent),0 30px 60px -30px rgba(0,0,0,.9)}
+  .moment:hover img{transform:scale(1.06)}
+  .moment figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;font-size:.82rem;color:#fff;
     background:linear-gradient(180deg,transparent,rgba(0,0,0,.75))}
-  .shot figcaption b{display:block;font-size:.95rem}
-  @media(max-width:760px){.gallery{grid-template-columns:1fr 1fr}.shot{height:auto;aspect-ratio:2/3}.shot.large{grid-column:1/-1;order:-1;aspect-ratio:16/9}}
+  .moment figcaption b{display:block;font-size:.95rem}
+  @media(max-width:760px){.gallery{grid-template-columns:1fr 1fr}.moment{height:auto;aspect-ratio:2/3}.moment.large{grid-column:1/-1;order:-1;aspect-ratio:16/9}}
   #lightbox{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(5,5,10,.9);backdrop-filter:blur(10px);
     opacity:0;pointer-events:none;transition:opacity .35s;cursor:zoom-out}
   #lightbox.open{opacity:1;pointer-events:auto}
@@ -407,6 +407,8 @@ const PROFIL = {
       pochette: 30, clip: "assets/films/brilliant.mp4", legende: "Brilliant Dadaşova — Bir Yarı Var Həcinin" },
     { titre: "Миллион алых роз", artiste: "Алла Пугачёва", fichier: "assets/films/roses.mp4",
       pochette: 150, clip: "assets/films/roses.mp4", legende: "Алла Пугачёва — Миллион алых роз" },
+    { titre: "Mey", artiste: "Model", fichier: "assets/films/mey.mp4",
+      pochette: 75, clip: "assets/films/mey.mp4", legende: "Model — Mey" },
     // { titre: "Mon son", artiste: "Artiste", fichier: "assets/son2.mp3", pochette: "assets/pochette2.jpg" },
   ],
   films: [                                                     // vidéos de fond quand aucun son "clip" ne joue
@@ -417,6 +419,7 @@ const PROFIL = {
     { fichier: "assets/films/heathens.mp4",  legende: "MMA", debut: 70 },
     { fichier: "assets/films/brilliant.mp4", legende: "Brilliant Dadaşova", debut: 90 },
     { fichier: "assets/films/roses.mp4",     legende: "Миллион алых роз", debut: 120 },
+    { fichier: "assets/films/mey.mp4",       legende: "Model — Mey", debut: 50 },
   ],
   dureeClip: 12,                                               // secondes par vidéo avant de passer à la suivante
   edits: [                                                     // vidéos de la section "édit" (format: "carre" ou "large")
@@ -674,7 +677,7 @@ audio.addEventListener('play', () => reels.forEach(r => !r.v.muted && r.sound(fa
 /* ---------- mes moments : photos ---------- */
 (PROFIL.photos || []).forEach((p, i) => {
   const f = document.createElement('figure');
-  f.className = 'shot' + (p.format === 'large' ? ' large' : ''); f.dataset.reveal = ''; f.style.setProperty('--d', (.2 + i * .12) + 's');
+  f.className = 'moment' + (p.format === 'large' ? ' large' : ''); f.dataset.reveal = ''; f.style.setProperty('--d', (.2 + i * .12) + 's');
   f.innerHTML = `<img loading="lazy" alt=""><figcaption><b></b><span></span></figcaption>`;
   f.querySelector('img').src = p.fichier; f.querySelector('img').alt = p.titre || '';
   if (p.cadrage) f.querySelector("img").style.objectPosition = p.cadrage;
