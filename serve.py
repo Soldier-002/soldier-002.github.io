@@ -43,5 +43,7 @@ class RangeHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 if __name__ == "__main__":
-    print("Site sur http://localhost:8080")
-    ThreadingHTTPServer(("", 8080), RangeHandler).serve_forever()
+    import sys
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080   # python serve.py 8090 pour changer de port
+    print(f"Site sur http://localhost:{port}")
+    ThreadingHTTPServer(("", port), RangeHandler).serve_forever()
