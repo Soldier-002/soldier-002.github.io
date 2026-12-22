@@ -20,7 +20,6 @@
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  @media(pointer:coarse){html{scroll-snap-type:y proximity}section{scroll-snap-align:start}}   /* téléphone : léger aimant */
   body{font-family:'Outfit',system-ui,sans-serif;color:var(--text);background:#050507;overflow-x:hidden}
   body.locked{overflow:hidden}
   ::selection{background:var(--accent);color:#000}
@@ -777,7 +776,7 @@ SECTIONS.forEach(id => so.observe($(id)));
 
 /* ---------- navigation écran par écran (comme guns.lol) ----------
    un cran de molette = un écran entier, avec un glissement qui ralentit à la fin.
-   Sur téléphone on garde le défilement au doigt, avec un léger aimant sur les sections. */
+   Sur téléphone le défilement au doigt reste libre. */
 (() => {
   if (matchMedia('(pointer: coarse)').matches) return;
   const DUREE = 950, ease = t => 1 - Math.pow(1 - t, 4);
