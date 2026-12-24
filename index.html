@@ -463,6 +463,12 @@ const PROFIL = {
       bouton: "Jouer sur Roblox",
       tags: ["Roblox", "Luau", "Multijoueur"],
       couleur: "#ff2d55" },
+    { titre: "OtoRoute — appli Android",                       // pas de "site" = carte sans bouton (ajoute site: "…" quand il y a un lien)
+      description: "Une appli pour les passagers qui ont la nausée en voiture : des points bougent sur les bords de l'écran en même temps que la voiture, même par-dessus les autres applis. Les yeux voient ce que le corps ressent, ce qui peut réduire la nausée. Créée pour Vicky Sanchez, orthoptiste.",
+      image: "assets/projets/otoroute.jpg",
+      adresse: "OtoRoute · L'équilibre en voyage",
+      tags: ["Android", "Java", "Capteurs"],
+      couleur: "#8fb39a" },
   ],
   reseaux: [                                                   // supprime une ligne pour la cacher
     { type: "linkedin",  pseudo: "Cody Sanchez", url: "https://www.linkedin.com/in/cody-sanchez-92573843a/" },
@@ -519,17 +525,17 @@ const host = u => { try { return new URL(u).host + new URL(u).pathname.replace(/
 PROFIL.projets.forEach((p, i) => {
   $('projects').insertAdjacentHTML('beforeend', `
     <article class="project glass" data-reveal style="--c:${p.couleur || 'var(--accent)'};--d:${.15 + i * .1}s">
-      <a class="shot" href="${p.site}" target="_blank" rel="noopener" aria-label="Voir le site ${p.titre}">
-        <div class="chrome"><i></i><i></i><i></i><span>${host(p.site)}</span></div>
-        <div class="screen"><img src="${p.image}" alt="aperçu du site ${p.titre}" loading="lazy"></div>
-      </a>
+      <${p.site ? `a href="${p.site}" target="_blank" rel="noopener" aria-label="Voir le site ${p.titre}"` : 'div'} class="shot">
+        <div class="chrome"><i></i><i></i><i></i><span>${p.adresse || host(p.site)}</span></div>
+        <div class="screen"><img src="${p.image}" alt="aperçu : ${p.titre}" loading="lazy"></div>
+      </${p.site ? 'a' : 'div'}>
       <div class="pbody">
         <h3>${p.titre}</h3>
         <p>${p.description}</p>
         <div class="ptags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
         <div class="pbtns">
-          <a class="pbtn main" href="${p.site}" target="_blank" rel="noopener">${p.bouton || 'Voir le site'}
-            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" fill="none"/></svg></a>
+          ${p.site ? `<a class="pbtn main" href="${p.site}" target="_blank" rel="noopener">${p.bouton || 'Voir le site'}
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" fill="none"/></svg></a>` : ''}
           ${p.code ? `<a class="pbtn" href="${p.code}" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Code</a>` : ''}
         </div>
@@ -771,7 +777,7 @@ const so = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   const id = e.target.id; sectionVue = id; lueursSection(id);
   document.querySelectorAll('#dots a').forEach(a => a.classList.toggle('on', a.hash === '#' + id));
-}), { threshold: .5 });
+}), { rootMargin: '-50% 0px -50% 0px' });                      // section au milieu de l'écran, quelle que soit sa hauteur
 SECTIONS.forEach(id => so.observe($(id)));
 
 /* ---------- navigation écran par écran (comme guns.lol) ----------
